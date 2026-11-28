@@ -13,10 +13,11 @@ Cada vez que abres el juego, antes de que cargue Minecraft:
    - Solo resource packs o shaders: se aplican al momento y el juego sigue abriendo.
    - Mods en Windows: el juego se cierra, se cambian los archivos y sale un aviso.
    - Mods en Android, Linux o macOS: se cambian y el juego se cierra, sin aviso.
-6. Si no hay cambios, el juego abre normal.
+6. **Activa siempre los resource packs del modpack**, aunque los hayas desactivado (con prioridad sobre los demás, en orden alfabético).
+7. Si no hay cambios, el juego abre normal.
 
 ## Qué no toca
-- Tus mundos, configuraciones y ajustes de shaders (`.txt`).
+- Tus mundos, la configuración de mods y los ajustes de shaders (`.txt`). En `options.txt` solo cambia las listas de resource packs.
 - El propio actualizador.
 - Nada, si no puede leer la lista o completar las descargas, o si el modpack no tiene ningún mod.
 
@@ -43,7 +44,7 @@ Sube solo mods cuya licencia permita redistribuirlos.
 
 ## Para los amigos (una sola vez)
 1. Crear una instancia **nueva** de Minecraft 1.21.1 con Fabric.
-2. Poner `modpack-updater-1.2.0.jar` en la carpeta `mods`.
+2. Poner `modpack-updater-1.3.0.jar` en la carpeta `mods`.
 3. Abrir el juego. Si hay cambios en mods, se cierra solo y avisa; se vuelve a abrir.
 
 **Atención:** los mods, resource packs y shaders que no estén en el modpack se mueven a la carpeta `eliminados`.

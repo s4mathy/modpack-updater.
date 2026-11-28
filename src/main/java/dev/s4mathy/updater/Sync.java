@@ -33,6 +33,8 @@ final class Sync {
     private final Path game, work, staging;
     private final String selfName, api, raw;
     private HttpClient http;
+    /** Nombres de los resource packs del modpack, disponibles despues de prepare(). */
+    List<String> resourcePacks = List.of();
 
     Sync(Path game, String selfName, String api, String raw) {
         this.game = game;
@@ -57,6 +59,9 @@ final class Sync {
         // Protege contra borrar todo si la lista esta vacia por error.
         if (wanted.keySet().stream().noneMatch(p -> p.startsWith("mods/")))
             throw new IOException("El repositorio no tiene mods en modpack/mods; no se toca nada");
+
+        resourcePacks = wanted.keySet().stream().filter(p -> p.startsWith("resourcepacks/"))
+                .map(p -> p.substring("resourcepacks/".length())).toList();
 
         List<String> out = new ArrayList<>(), in = new ArrayList<>();
         for (String folder : FOLDERS) {
