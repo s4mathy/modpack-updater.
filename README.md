@@ -44,7 +44,7 @@ Sube solo mods cuya licencia permita redistribuirlos.
 
 ## Para los amigos (una sola vez)
 1. Crear una instancia **nueva** de Minecraft 1.21.1 con Fabric.
-2. Poner `modpack-updater-1.3.0.jar` en la carpeta `mods`.
+2. Poner `modpack-updater-1.3.1.jar` en la carpeta `mods`.
 3. Abrir el juego. Si hay cambios en mods, se cierra solo y avisa; se vuelve a abrir.
 
 **Atención:** los mods, resource packs y shaders que no estén en el modpack se mueven a la carpeta `eliminados`.
