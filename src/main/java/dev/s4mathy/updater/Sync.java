@@ -51,6 +51,9 @@ final class Sync {
         if (!commit.matches("[0-9a-f]{40}")) throw new IOException("Respuesta inesperada de GitHub");
         Map<String, String> wanted = parseTree(text(api + "/git/trees/" + commit + "?recursive=1",
                 "application/vnd.github+json"));
+        // Archivos grandes: adjuntos de las releases "mods", "resourcepacks" y "shaderpacks".
+        Map<String, String> urls = new HashMap<>();
+        for (String folder : FOLDERS) addReleaseAssets(folder, wanted, urls);
         // Protege contra borrar todo si la lista esta vacia por error.
         if (wanted.keySet().stream().noneMatch(p -> p.startsWith("mods/")))
             throw new IOException("El repositorio no tiene mods en modpack/mods; no se toca nada");
@@ -71,11 +74,11 @@ final class Sync {
         for (var entry : wanted.entrySet()) {
             String path = entry.getKey(), sha = entry.getValue();
             Path installed = game.resolve(path);
-            if (Files.isRegularFile(installed) && blobSha(installed).equals(sha)) continue;
+            if (Files.isRegularFile(installed) && matches(installed, sha)) continue;
             Path target = staging.resolve(path);
             Files.createDirectories(target.getParent());
-            download(commit, path, target);
-            if (!blobSha(target).equals(sha)) throw new IOException("Descarga danada: " + path);
+            download(urls.containsKey(path) ? urls.get(path) : repoUrl(commit, path), path, target);
+            if (!matches(target, sha)) throw new IOException("Descarga danada: " + path);
             if (Files.exists(installed)) out.add(path);
             in.add(path);
         }
@@ -106,10 +109,7 @@ final class Sync {
             String[] parts = objects.group(1).split("/");
             if (parts.length != 3 || !parts[0].equals("modpack") || !FOLDERS.contains(parts[1])) continue;
             String name = parts[2];
-            if (name.startsWith(".") || name.contains("\\") || name.contains(":")
-                    || name.startsWith("modpack-updater")) continue;
-            String lower = name.toLowerCase(Locale.ROOT);
-            if (!lower.endsWith(parts[1].equals("mods") ? ".jar" : ".zip")) continue;
+            if (!validName(parts[1], name)) continue;
             result.put(parts[1] + "/" + name, objects.group(3));
         }
         return result;
@@ -153,7 +153,7 @@ final class Sync {
     }
 
     private HttpRequest request(String url, String accept) {
-        return HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(5))
+        return HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofMinutes(30))
                 .header("User-Agent", "modpack-updater").header("Accept", accept).build();
     }
 
@@ -163,19 +163,57 @@ final class Sync {
         return response.body();
     }
 
-    private void download(String commit, String path, Path target) throws Exception {
+    private String repoUrl(String commit, String path) {
         String[] parts = path.split("/");
         String name = URLEncoder.encode(parts[1], StandardCharsets.UTF_8).replace("+", "%20");
+        return raw + "/" + commit + "/modpack/" + parts[0] + "/" + name;
+    }
+
+    private void download(String url, String path, Path target) throws Exception {
         System.out.println("[ModpackUpdater] Descargando " + path);
-        var response = http.send(request(raw + "/" + commit + "/modpack/" + parts[0] + "/" + name, "*/*"),
-                HttpResponse.BodyHandlers.ofFile(target));
+        var response = http.send(request(url, "*/*"), HttpResponse.BodyHandlers.ofFile(target));
         if (response.statusCode() != 200) throw new IOException("No se pudo descargar " + path);
+    }
+
+    private void addReleaseAssets(String folder, Map<String, String> wanted, Map<String, String> urls)
+            throws Exception {
+        var response = http.send(request(api + "/releases/tags/" + folder, "application/vnd.github+json"),
+                HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() == 404) return; // Esa release no existe: no hay archivos grandes.
+        if (response.statusCode() != 200) throw new IOException("GitHub respondio " + response.statusCode());
+        Map<?, ?> release = (Map<?, ?>) Json.parse(response.body());
+        for (Object item : (List<?>) release.get("assets")) {
+            Map<?, ?> asset = (Map<?, ?>) item;
+            String name = (String) asset.get("name");
+            if (!validName(folder, name)) continue;
+            // Sin la huella no se puede comprobar la descarga; mejor no tocar nada.
+            if (!(asset.get("digest") instanceof String digest) || !digest.startsWith("sha256:"))
+                throw new IOException("GitHub no dio la huella de " + name + "; vuelve a subirlo");
+            wanted.put(folder + "/" + name, digest);
+            urls.put(folder + "/" + name, (String) asset.get("browser_download_url"));
+        }
+    }
+
+    private static boolean validName(String folder, String name) {
+        if (name.startsWith(".") || name.contains("/") || name.contains("\\") || name.contains(":")
+                || name.startsWith("modpack-updater")) return false;
+        return name.toLowerCase(Locale.ROOT).endsWith(folder.equals("mods") ? ".jar" : ".zip");
+    }
+
+    /** Compara con la huella de Git (repositorio) o la SHA-256 (releases). */
+    private static boolean matches(Path file, String expected) throws Exception {
+        if (!expected.startsWith("sha256:")) return blobSha(file).equals(expected);
+        return expected.equals("sha256:" + hash(file, MessageDigest.getInstance("SHA-256")));
     }
 
     /** El mismo identificador que usa Git para cada archivo. */
     static String blobSha(Path file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-1");
         digest.update(("blob " + Files.size(file) + "\0").getBytes(StandardCharsets.UTF_8));
+        return hash(file, digest);
+    }
+
+    private static String hash(Path file, MessageDigest digest) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
             byte[] buffer = new byte[65536];
             for (int read; (read = in.read(buffer)) > 0; ) digest.update(buffer, 0, read);
