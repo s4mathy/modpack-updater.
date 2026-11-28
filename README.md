@@ -3,11 +3,28 @@
 Mod que mantiene tu instancia igual al modpack publicado en este repositorio.
 
 ## Qué hace
-- Revisa GitHub cada vez que abres el juego.
-- Descarga solo los mods, resource packs y shaders nuevos o cambiados, incluidos los archivos grandes de Releases.
-- Mueve a la carpeta `eliminados` lo que no esté en el modpack.
-- Si cambian los mods, cierra el juego para aplicarlos; solo hay que volver a abrirlo.
-- Sin internet o si algo falla al revisar o descargar, deja el modpack como estaba.
+Cada vez que abres el juego, antes de que cargue Minecraft:
+
+1. **Revisa GitHub:** las carpetas de `modpack/` y las releases `mods`, `resourcepacks` y `shaderpacks`.
+2. **Compara** esos archivos con los que tienes, por su contenido y no solo por el nombre.
+3. **Descarga solo lo que falta o cambió** y comprueba que cada descarga llegó completa.
+4. **Retira lo que no está en el modpack** (incluido lo que hayas agregado tú) y lo guarda en `eliminados/`, por fecha. No lo borra.
+5. **Aplica los cambios:**
+   - Solo resource packs o shaders: se aplican al momento y el juego sigue abriendo.
+   - Mods en Windows: el juego se cierra, se cambian los archivos y sale un aviso.
+   - Mods en Android, Linux o macOS: se cambian y el juego se cierra, sin aviso.
+6. Si no hay cambios, el juego abre normal.
+
+## Qué no toca
+- Tus mundos, configuraciones y ajustes de shaders (`.txt`).
+- El propio actualizador.
+- Nada, si no puede leer la lista o completar las descargas, o si el modpack no tiene ningún mod.
+
+## Limitaciones
+- No es un anticheat.
+- No tiene barra de progreso: con archivos grandes puede parecer congelado.
+- Si falta una dependencia o hay mods incompatibles, Fabric no arranca y el actualizador no llega a ejecutarse. Hay que quitar a mano el mod que da error y corregir el modpack.
+- El actualizador no se actualiza a sí mismo: su `.jar` se reemplaza a mano.
 
 ## Para el dueño
 1. Deja este repositorio en **Public** (si no, el mod no puede descargar).
