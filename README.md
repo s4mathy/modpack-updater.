@@ -17,7 +17,9 @@ Crea una release con la etiqueta `mods` (o `resourcepacks` / `shaderpacks`) y ad
 
 ## Para los amigos (una sola vez)
 1. Crear una instancia **nueva** de Minecraft 1.21.1 con Fabric.
-2. Poner `modpack-updater-1.1.0.jar` en la carpeta `mods`.
+2. Poner `modpack-updater-1.2.0.jar` en la carpeta `mods`.
 3. Abrir el juego. Si hay cambios en mods, se cierra solo y avisa; se vuelve a abrir.
 
 **Atención:** los mods, resource packs y shaders que no estén en el modpack se mueven a la carpeta `eliminados`.
+
+En Android no sale aviso: si el juego se cierra solo despues de descargar, vuelve a abrirlo.

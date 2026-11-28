@@ -3,6 +3,7 @@ package dev.s4mathy.updater;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 
@@ -28,18 +29,26 @@ public final class UpdaterMod implements PreLaunchEntrypoint {
                 log("Resource packs / shaders actualizados.");
                 return;
             }
-            // Los mods estan en uso: otro proceso los cambia cuando el juego se cierre.
-            sync.save(plan);
-            Path helper = game.resolve("modpack-updater/helper.jar");
-            Files.copy(self, helper, StandardCopyOption.REPLACE_EXISTING);
-            String java = ProcessHandle.current().info().command().orElse("java");
-            new ProcessBuilder(java, "-cp", helper.toString(), Helper.class.getName(),
-                    Long.toString(ProcessHandle.current().pid()), game.toString())
-                    .redirectOutput(game.resolve("modpack-updater/helper.log").toFile())
-                    .redirectErrorStream(true)
-                    .start();
-            log("Hay cambios en los mods. Cerrando para aplicarlos.");
-            restart = true;
+            // Fuera de Windows (Android, Linux, macOS) se pueden mover aunque esten abiertos.
+            // En celulares ademas no se puede dejar un proceso aparte, asi que se aplica ya.
+            if (!System.getProperty("os.name").toLowerCase(Locale.ROOT).startsWith("windows")) {
+                sync.apply(plan);
+                log("Mods actualizados. Vuelve a abrir Minecraft.");
+                restart = true;
+            } else {
+                // En Windows estan bloqueados: otro proceso los cambia cuando el juego se cierre.
+                sync.save(plan);
+                Path helper = game.resolve("modpack-updater/helper.jar");
+                Files.copy(self, helper, StandardCopyOption.REPLACE_EXISTING);
+                String java = ProcessHandle.current().info().command().orElse("java");
+                new ProcessBuilder(java, "-cp", helper.toString(), Helper.class.getName(),
+                        Long.toString(ProcessHandle.current().pid()), game.toString())
+                        .redirectOutput(game.resolve("modpack-updater/helper.log").toFile())
+                        .redirectErrorStream(true)
+                        .start();
+                log("Hay cambios en los mods. Cerrando para aplicarlos.");
+                restart = true;
+            }
         } catch (Exception e) {
             // Sin internet o con error no se toca nada y el juego abre normal.
             log("No se pudo actualizar: " + e);
