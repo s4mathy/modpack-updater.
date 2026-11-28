@@ -50,3 +50,6 @@ Sube solo mods cuya licencia permita redistribuirlos.
 **Atención:** los mods, resource packs y shaders que no estén en el modpack se mueven a la carpeta `eliminados`.
 
 En Android no sale aviso: si el juego se cierra solo despues de descargar, vuelve a abrirlo.
+
+## Créditos
+"Impossible Difficulty Resourcepack v1.1" por McMakistein (https://www.youtube.com/user/McMakistein), sin modificaciones, bajo CC BY-NC-ND 4.0. Ver `creditos/impossible-dragon/`.
